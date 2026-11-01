@@ -24,6 +24,6 @@ html=f'''<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="
 figure svg,figure img{{width:100%;display:block;aspect-ratio:1}}figcaption{{background:#f6f1e3;padding:12px 16px;font-size:14px}}b{{display:block;font-size:16px}}</style></head><body>
 <h1>druiventros in twee versies</h1><div class="g">
 <figure><svg viewBox="-1 -1 {W+2} {H+2}">{body}</svg><figcaption><b>ministeck</b>Losse stukjes van 1 tot 4 vakjes, mat, met lichte rand linksboven en schaduw rechtsonder. Kleuren naar de foto in Downloads. Geen gaatjesbord.</figcaption></figure>
-<figure><img src="grape-poster.svg" alt=""><figcaption><b>kleine blokjes (poster)</b>De druiventros zoals nu in de poster staat: vierkante beads met gouden schijf en groene gloed op navy.</figcaption></figure></div>\n<script>window.SS_ANNOTATIONS={{api:"https://annotations.superstories.com",project:"nwfa"}};</script>\n<script src="js/annotate.js" defer></script>\n</body></html>'''
+<figure><img src="grape-poster-angular.svg" alt=""><figcaption><b>kleine blokjes (poster)</b>De druiventros zoals nu in de poster staat: vierkante beads met gouden schijf en groene gloed op navy.</figcaption></figure></div>\n<script>window.SS_ANNOTATIONS={{api:"https://annotations.superstories.com",project:"nwfa"}};</script>\n<script src="js/annotate.js" defer></script>\n</body></html>'''
 open('grape.html','w').write(html)
 print(len(html))

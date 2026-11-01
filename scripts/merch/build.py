@@ -183,10 +183,10 @@ def mark(route,kind,mode,berry=None,ring=None,key=''):
 
 _cp=[0]
 def place(route,kind,mode,x,y,w,berry=None,ring=None):
-    if route=='poster':
+    if route in ('poster','posta'):
         _cp[0]+=1; i=f'cp{_cp[0]}'
         return (f'<clipPath id="{i}"><circle cx="{x+w/2}" cy="{y+w/2}" r="{w*.465:.1f}"/></clipPath>'
-                f'<image x="{x}" y="{y}" width="{w}" height="{w}" clip-path="url(#{i})" href="grape-poster.svg"/>'), w, w
+                f'<g clip-path="url(#{i})"><use href="#img-{"oval" if route=="poster" else "angular"}" transform="translate({x},{y}) scale({w/1000:.5f})"/></g>'), w, w
     if kind=='church' and route=='bead':
         return f'<image x="{x}" y="{y}" width="{w}" height="{w}" href="data:image/svg+xml;base64,{CHURCH_B64}"/>', w, w
     body,W,H=mark(route,kind,mode,berry,ring)
@@ -243,10 +243,12 @@ def designs(route):
     front=f
     b,_,_=place(route,'church','dark',250,110,100)
     D['tee'].append(('tee 5 · church window',(tee(NIGHT,NEDGE,front),tee(NIGHT,NEDGE,b)),'The round church-window logo, no text. Back: the logo small across the shoulders.'+(' Existing vector logo.' if route=='bead' else ' Ministeck rebuild.')))
-    keep={'cap 1 · badge','tee 1 · chest + back','tee 2 · badge'}|({'cap 5 · church window','tee 5 · church window'} if route=='mini' else set())
-    if route=='poster': D['cap']=[d for d in D['cap'] if d[0] in keep]
+    keep={'cap 1 · badge','tee 1 · chest + back','tee 2 · badge'}|({'cap 5 · church window'} if route=='mini' else set())
+    if route in ('poster','posta'): D['cap']=[d for d in D['cap'] if d[0] in keep]
     D={k:[d for d in v if d[0] in keep] for k,v in D.items()}
     return D
+POSTER_OVAL=base64.b64encode(open(ROOT+'/merch/grape-poster.svg','rb').read()).decode()
+POSTER_ANG=base64.b64encode(open(ROOT+'/merch/grape-poster-angular.svg','rb').read()).decode()
 FONTS={}
 for n,f in (('Figtree','concept-assets/Figtree.woff2'),('Vicky','concept-assets/Vicky-Black.woff2')):
     FONTS[n]=base64.b64encode(open(f'{ROOT}/{f}','rb').read()).decode()
@@ -277,17 +279,24 @@ h2{{font-size:26px;margin:24px 0 2px;letter-spacing:-.02em}}h3{{font-size:12px;l
 .pair{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}.pair span{{display:block;font:700 11px Figtree;letter-spacing:.14em;text-transform:uppercase;color:var(--ochre);margin-bottom:4px}}
 .gm{{width:100%;height:auto;display:block}}.f{{font-family:Figtree;font-weight:700}}.v{{font-family:Vicky,Figtree;font-weight:400}}
 figcaption{{padding:14px 18px 18px;font-size:14px}}figcaption b{{display:block;font-size:16px;margin-bottom:2px}}
-</style></head><body><header><h1>pet en t-shirt<br>op de druiventros</h1>
-<p>Pet en t-shirt in twee versies van de druiventros: ministeck-stukjes en de kleine blokjes uit de poster. Alles met de cirkel, op nachtblauw.</p>
-<div class="tabs"><button class="on" data-t="mini">ministeck</button><button data-t="poster">kleine blokjes · poster</button></div></header>
-{section('mini','ministeck','Losse ministeck-stukjes zoals in de foto uit Downloads: mat, 1 tot 4 vakjes, lichte rand linksboven. Alleen de cirkel, zonder gaatjesbord. Hier staat ook het kerkraam.')}
-{section('poster','kleine blokjes (poster)','De druiventros zoals nu in de poster staat: kleine beads met gouden schijf en groene gloed, als cirkel uitgesneden zoals in de hero-post.')}
+</style></head><body><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><image id="img-oval" width="1000" height="1000" href="data:image/svg+xml;base64,{POSTER_OVAL}"/><image id="img-angular" width="1000" height="1000" href="data:image/svg+xml;base64,{POSTER_ANG}"/></defs></svg><header><h1>pet en t-shirt<br>op de druiventros</h1>
+<p>Pet en t-shirt in drie versies van de druiventros: ministeck-stukjes, en kleine blokjes met hangende ovale of rechthoekige bladeren. Alles met de cirkel, op nachtblauw.</p>
+<div class="tabs"><button class="on" data-t="all">alle drie naast elkaar</button><button data-t="mini">ministeck</button><button data-t="poster">blokjes · ovale bladeren</button><button data-t="posta">blokjes · rechthoekige bladeren</button></div></header>
+<section id="all"><h2>de drie versies naast elkaar</h2><p class="sub">Per product dezelfde plaatsing in ministeck, blokjes met hangende ovale bladeren en blokjes met rechthoekige bladeren.</p><div id="allbody"></div></section>
+{section('mini','ministeck','Losse ministeck-stukjes zoals in de foto uit Downloads: mat, 1 tot 4 vakjes, lichte rand linksboven. Alleen de cirkel, zonder gaatjesbord. Op de pet staat ook het kerkraam.')}
+{section('poster','blokjes · hangende ovale bladeren','De druiventros zoals in de eerste poster: kleine beads, afgeronde hangende bladeren, gouden schijf met groene gloed, als cirkel uitgesneden zoals in de hero-post.')}
+{section('posta','blokjes · rechthoekige bladeren','Dezelfde blokjes en gloed, met de hoekige bladeren van de ministeck-tros.')}
 <script>
-document.querySelector('#mini').classList.add('on');
+document.querySelector('#all').classList.add('on');
+(function(){{const V=[['mini','ministeck'],['poster','blokjes · hangende ovale bladeren'],['posta','blokjes · rechthoekige bladeren']];
+const rows=[['pet',0,0],['t-shirt 1 · borst en rug',1,0],['t-shirt 2 · cirkel en crew',1,1]];
+const body=document.getElementById('allbody');
+rows.forEach(([title,g,k])=>{{const h=document.createElement('h3');h.textContent=title;body.appendChild(h);
+const grid=document.createElement('div');grid.className='grid';
+V.forEach(([id,label])=>{{const fig=document.querySelectorAll('#'+id+' .grid')[g].querySelectorAll('figure')[k].cloneNode(true);
+fig.querySelectorAll('clipPath').forEach(c=>{{const o=c.id;c.id=o+'-a';fig.querySelectorAll('[clip-path=\"url(#'+o+')\"]').forEach(e=>e.setAttribute('clip-path','url(#'+o+'-a)'));}});
+fig.querySelector('figcaption').innerHTML='<b>'+label+'</b>';grid.appendChild(fig);}});body.appendChild(grid);}});}})();
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{{document.querySelectorAll('.tabs button,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');document.getElementById(b.dataset.t).classList.add('on')}});
 </script>\n<script>window.SS_ANNOTATIONS={{api:"https://annotations.superstories.com",project:"nwfa"}};</script>\n<script src="js/annotate.js" defer></script>\n</body></html>'''
 open(f'{ROOT}/merch/index.html','w').write(html)
-for route in ('mini',):
-    body,W,H=mark(route,'grape','light')
-    open(f'{ROOT}/merch/grape-{route}.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}">{body}</svg>')
 print('ok',GW,GH)
