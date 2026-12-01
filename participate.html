@@ -446,11 +446,9 @@
     </div>
   </footer>
 
+  <script src="signup.js"></script>
   <script>
   (function(){
-    /* Paste a Tally / Formspree / GHL or Airtable webhook URL here to capture leads.
-       Until it is set, the gate still opens and the entry is kept in localStorage. */
-    var LEAD_ENDPOINT = "";
     var KEY = 'nwfa_participate_unlocked';
     var form = document.getElementById('gateForm');
     var gated = document.getElementById('gated');
@@ -466,17 +464,14 @@
         e.preventDefault();
         if(!form.checkValidity()){ form.reportValidity(); return; }
         var data={}; new FormData(form).forEach(function(v,k){ data[k]=v; });
-        data.page='participate'; data.edition='#5';
-        try{
-          localStorage.setItem(KEY,'1');
-          localStorage.setItem('nwfa_participate_lead', JSON.stringify(data));
-        }catch(e){}
-        if(LEAD_ENDPOINT){
-          fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).catch(function(){});
-        }
-        unlock(true);
+        data.page='participate'; data.edition='#5'; data.ts=new Date().toISOString();
+        NWFASignup.submit(form, data, 'nwfa_participate_lead', function(){
+          try{ localStorage.setItem(KEY,'1'); }catch(e){}
+          unlock(true);
+        });
       });
     }
+    NWFASignup.recover('nwfa_participate_lead');
   })();
   </script>
 

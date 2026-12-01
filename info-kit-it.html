@@ -680,11 +680,9 @@
     </div>
   </footer>
 
+  <script src="signup.js"></script>
   <script>
   (function(){
-    /* Paste a Tally / Formspree / GHL or Airtable webhook URL here to capture leads.
-       Until it is set, the form still confirms and the entry is kept in localStorage. */
-    var LEAD_ENDPOINT = "";
     /* Single shared access code. CLIENT-SIDE ONLY: this toggles the UI and tags the
        submission. The real gate + invoicing must live server-side (GHL / Airtable). */
     var ACCESS_CODE = "Salut"; // shared code (case-insensitive; also works via ?code=Salut)
@@ -706,14 +704,13 @@
         if(!form.checkValidity()){ form.reportValidity(); return; }
         var data={}; new FormData(form).forEach(function(v,k){ data[k]=v; });
         data.page='info-kit-it'; data.lang='it'; data.edition='#5'; data.ts=new Date().toISOString(); data.mode=document.body.classList.contains('nwfa-unlocked')?'booking':'enquiry';
-        try{ localStorage.setItem('nwfa_infokit_lead', JSON.stringify(data)); }catch(err){}
-        if(LEAD_ENDPOINT){
-          fetch(LEAD_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).catch(function(){});
-        }
-        wrap.classList.add('sent');
-        wrap.scrollIntoView({behavior:'smooth', block:'start'});
+        NWFASignup.submit(form, data, 'nwfa_infokit_lead', function(){
+          wrap.classList.add('sent');
+          wrap.scrollIntoView({behavior:'smooth', block:'start'});
+        });
       });
     }
+    NWFASignup.recover('nwfa_infokit_lead');
   })();
   </script>
 
