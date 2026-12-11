@@ -26,15 +26,34 @@
     };
   }
 
+  // Anti-spam, three layers. 1) A hidden field a person never sees: bots fill it, and then the
+  // sign-up is dropped without telling them. 2) A form is never sent less than 2 s after the
+  // page loaded; a quicker click waits out the rest. 3) The request carries the header
+  // X-NWFA-Form, which nginx requires, and nginx allows 3 requests per minute per visitor.
+  var LOADED = Date.now();
+  var MIN_MS = 2000;
+
+  function addHoneypot(form) {
+    if (form.querySelector('input[name="company"]')) return;
+    var box = document.createElement('div');
+    box.setAttribute('aria-hidden', 'true');
+    box.style.cssText = 'position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;';
+    box.innerHTML = '<label>company<input type="text" name="company" tabindex="-1" autocomplete="off"></label>';
+    form.appendChild(box);
+  }
+
   function post(d) {
-    return fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload(d)) })
+    var wait = Math.max(0, MIN_MS - (Date.now() - LOADED));
+    return new Promise(function (r) { setTimeout(r, wait); }).then(function () {
+      return fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-NWFA-Form': '1' }, body: JSON.stringify(payload(d)) });
+    })
       .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
       .then(function (j) { if (!j || j.success !== true) throw new Error('not accepted'); });
   }
 
   function store(key, d) {
     var copy = {};
-    Object.keys(d).forEach(function (k) { if (k !== 'accesscode') copy[k] = d[k]; });
+    Object.keys(d).forEach(function (k) { if (k !== 'accesscode' && k !== 'company') copy[k] = d[k]; });
     try { localStorage.setItem(key, JSON.stringify(copy)); } catch (e) {}
   }
 
@@ -57,9 +76,12 @@
     box.appendChild(a);
   }
 
+  [].slice.call(document.querySelectorAll('form.aform')).forEach(addHoneypot);
+
   window.NWFASignup = {
     submit: function (form, data, key, onReceived) {
       var t = TEXT[data.lang] || TEXT.en;
+      if (data.company) { onReceived(); return; }  // honeypot filled: a bot, drop it quietly
       var buttons = [].slice.call(form.querySelectorAll('button[type="submit"]'));
       var labels = buttons.map(function (b) { return b.textContent; });
       var old = form.querySelector('.signup-error');
